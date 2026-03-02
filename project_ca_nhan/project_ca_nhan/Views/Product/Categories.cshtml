@@ -1,0 +1,352 @@
+﻿@{
+    Layout = "~/Views/Shared/LayoutTrangTrong.cshtml";
+}
+@using project_ca_nhan.Models
+@using project_ca_nhan.MyClass
+@using X.PagedList.Mvc.Core
+@model X.PagedList.IPagedList<ItemProduct>
+@functions {
+    public MyDbcontext db = new MyDbcontext();
+    public List<ItemSlide> getSlide()
+    {
+        var x = db.Slides.OrderByDescending(s => s.Id).ToList();
+        return x;
+    }
+    public string getDanhmuc(int id)
+    {
+        ItemCategory x = db.Categories.Where(s => s.Id == id).FirstOrDefault();
+        return x != null ? x.Name : "Danh mục";
+    }
+    public List<ItemProduct> getsanpham(int danhmuc)
+    {
+        List<ItemProduct> x = (from product in db.Products
+                               join cate_pro in db.CategoriesProducts on product.Id equals cate_pro.ProductId
+                               join cate in db.Categories on cate_pro.CategoryId equals cate.Id
+                               where cate.Id == danhmuc
+                               select product).ToList();
+        return x;
+    }
+}
+<style>
+    /* New search form styling */
+    .search-form-modern {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 30px;
+        position: relative;
+    }
+
+    .search-input-modern {
+        width: 100%;
+        max-width: 600px;
+        padding: 12px 20px;
+        border: 2px solid #e0e0e0;
+        border-radius: 50px;
+        font-size: 16px;
+        transition: all 0.3s ease;
+    }
+
+        .search-input-modern:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.2);
+            outline: none;
+        }
+
+    .search-button-modern {
+        position: absolute;
+        right: 0;
+        width: 60px;
+        height: 100%;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 0 50px 50px 0;
+        cursor: pointer;
+        font-size: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.3s ease;
+    }
+
+        .search-button-modern:hover {
+            background-color: #0056b3;
+        }
+
+    .search-results-modern {
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100%;
+        max-width: 600px;
+        background-color: white;
+        border: 1px solid #ddd;
+        border-top: none;
+        border-radius: 0 0 15px 15px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        z-index: 10;
+        display: none;
+        list-style-type: none;
+        padding: 0;
+        margin: 0;
+    }
+
+        .search-results-modern li {
+            padding: 10px 20px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+
+            .search-results-modern li:hover {
+                background-color: #f8f9fa;
+            }
+
+    /* Product card styling */
+    .product-card {
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        background-color: white;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+
+        .product-card:hover {
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transform: translateY(-5px);
+        }
+
+    .product-image-container {
+        height: 250px;
+        overflow: hidden;
+        border-radius: 10px 10px 0 0;
+        padding: 10px;
+    }
+
+        .product-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+
+    .product-card:hover .product-image-container img {
+        transform: scale(1.05);
+    }
+
+    .product-name {
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 5px;
+    }
+
+    .card-body {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .price {
+        font-size: 20px;
+        font-weight: 700;
+        color: #dc3545;
+        margin-bottom: 15px;
+    }
+
+    .product-actions {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    /* Toolbar styling */
+    .toolbar-modern {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        background: #f8f9fa;
+        padding: 10px 20px;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+        .toolbar-modern .sorter {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .toolbar-modern label {
+            font-weight: 500;
+            color: #555;
+            margin: 0;
+        }
+
+        .toolbar-modern select {
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            padding: 5px 10px;
+            background-color: white;
+            cursor: pointer;
+        }
+
+    /* No products message */
+    .no-products-message {
+        text-align: center;
+        padding: 50px 0;
+    }
+
+        .no-products-message .icon {
+            font-size: 60px;
+            color: #e0e0e0;
+            margin-bottom: 20px;
+        }
+
+        .no-products-message h3 {
+            color: #555;
+            font-size: 24px;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .no-products-message p {
+            color: #888;
+            font-size: 16px;
+        }
+
+    /* Paging styling */
+    .pagination-container {
+        display: flex;
+        justify-content: center;
+        margin-top: 30px;
+    }
+</style>
+
+<div class="col-md-9">
+    <div class="banner">
+        <div class="bannerslide" id="bannerslide">
+            @{
+                var list_slide = getSlide();
+            }
+            <ul class="slides">
+                @foreach (var slide in list_slide)
+                {
+                    <li>
+                        <a href="#">
+                            <img src="~/Upload/Slides/@slide.Photo" alt="@slide.Name" style="height: 450px" />
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="clearfix"></div>
+
+    <div class="search-form-modern">
+        <input type="text" id="keyword" class="search-input-modern" onkeyup="search_timkiemne()" placeholder="🔍 Tìm kiếm sản phẩm...">
+        <button class="search-button-modern" onclick="location.href='/Product/SearchCategories?keyword=' + document.getElementById('keyword').value + '&categories=' + @ViewBag.CategoriesId">
+            <i class="fa fa-search"></i>
+        </button>
+        <ul class="search-results-modern"></ul>
+    </div>
+
+    <script>
+        function search_timkiemne() {
+            var keyword = document.getElementById("keyword").value;
+            var categories = "@ViewBag.CategoriesId";
+            var searchResults = document.querySelector(".search-results-modern");
+            if (keyword.length > 2) {
+                searchResults.style.display = "block";
+                $.get("/Product/SearchSanPham?keyword=" + keyword + "&categories=" + categories, function (result) {
+                    $(".search-results-modern").empty().append(result);
+                });
+            } else {
+                searchResults.style.display = "none";
+            }
+        }
+    </script>
+
+    <div class="toolbar-modern">
+        <div class="sorter">
+            <div class="sort-by">
+                <label>Sắp xếp:</label>
+                <select id="orderby" class="form-select form-select-sm" onchange="updateUrl()">
+                    <option value="Default" @(ViewBag.orderby == "Default" ? "selected" : "")>Mặc định</option>
+                    <option value="Name-asc" @(ViewBag.orderby == "Name-asc" ? "selected" : "")>Tên A-Z</option>
+                    <option value="Name-desc" @(ViewBag.orderby == "Name-desc" ? "selected" : "")>Tên Z-A</option>
+                    <option value="Price-asc" @(ViewBag.orderby == "Price-asc" ? "selected" : "")>Giá tăng dần</option>
+                    <option value="Price-desc" @(ViewBag.orderby == "Price-desc" ? "selected" : "")>Giá giảm dần</option>
+                </select>
+            </div>
+            <div class="limiter">
+                <label>Hiển thị:</label>
+                <select id="getnumber" class="form-select form-select-sm" onchange="updateUrl()">
+                    <option value="3" @(ViewBag.getnumber == "3" ? "selected" : "")>3</option>
+                    <option value="6" @(ViewBag.getnumber == "6" ? "selected" : "")>6</option>
+                    <option value="9" @(ViewBag.getnumber == "9" ? "selected" : "")>9</option>
+                    <option value="12" @(ViewBag.getnumber == "12" ? "selected" : "")>12</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateUrl() {
+            var categoryId = "@ViewBag.CategoriesId";
+            var orderby = document.getElementById('orderby').value;
+            var getnumber = document.getElementById('getnumber').value;
+            location.href = '/Product/Categories/' + categoryId + '?getnumber=' + getnumber + '&orderby=' + orderby;
+        }
+    </script>
+
+    <div class="row">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var pro in Model)
+            {
+                <div class="col-md-4 col-sm-6 mb-4">
+                    <div class="card product-card h-100 shadow-sm">
+                        <a href="/Product/Detail/@pro.Id">
+                            <div class="product-image-container">
+                                <img src="~/Upload/Products/@pro.Photo" class="card-img-top" alt="@pro.Name">
+                            </div>
+                        </a>
+                        <div class="card-body text-center d-flex flex-column">
+                            <h5 class="card-title product-name">@pro.Name</h5>
+                            <p class="card-text price text-danger fw-bold">@String.Format("{0:#,##0} đ", pro.Price)</p>
+                            <div class="mt-auto product-actions d-flex justify-content-center gap-2">
+                                <a href="/Cart/Add/@pro.Id" class="btn btn-sm btn-primary">🛒 Thêm vào giỏ</a>
+                                <button class="btn btn-sm btn-outline-secondary"><i class="fa fa-exchange"></i></button>
+                                <button class="btn btn-sm btn-outline-danger"><i class="fa fa-heart-o"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="no-products-message">
+            <i class="fa fa-exclamation-circle icon"></i>
+            <h3>Hiện tại không có sản phẩm nào.</h3>
+            <p>Vui lòng quay lại sau hoặc thử tìm kiếm sản phẩm khác.</p>
+        </div>
+    }
+
+    @if (Model != null && Model.PageCount > 1)
+    {
+        <div class="pagination-container">
+            @Html.PagedListPager(Model, page => Url.Action("Categories", new { categories = ViewBag.CategoriesId, page, getnumber = ViewBag.getnumber, orderby = ViewBag.orderby }),
+            new X.PagedList.Mvc.Core.PagedListRenderOptions
+            {
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" }
+            })
+    </div>
+        }
+</div>

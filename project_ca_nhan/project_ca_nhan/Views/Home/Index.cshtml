@@ -1,0 +1,477 @@
+﻿@{
+    Layout = "~/Views/Shared/LayoutTrangChu.cshtml";
+}
+@using project_ca_nhan.Models
+@using project_ca_nhan.MyClass
+
+@functions {
+    public MyDbcontext db = new MyDbcontext();
+    public List<ItemTag> GetTag()
+    {
+        List<ItemTag> items = db.Tags.OrderByDescending(s => s.Id).ToList();
+        return items;
+    }
+}
+<a href="/Recommendation/Index" class="btn btn-primary">
+    Gợi ý sản phẩm
+</a>
+<div class="hom-slider">
+    <div class="container">
+        <div id="sequence">
+            <div class="sequence-prev"><i class="fa fa-angle-left"></i></div>
+            <div class="sequence-next"><i class="fa fa-angle-right"></i></div>
+            <ul class="sequence-canvas">
+                <li class="animate-in">
+                    <div class="flat-caption caption1 formLeft delay300 text-center"><span class="suphead">Show thời trang Paris 2025</span></div>
+                    <div class="flat-caption caption2 formLeft delay400 text-center">
+                        <h1>Bộ Sưu Tập Mùa Đông</h1>
+                    </div>
+                    <div class="flat-caption caption3 formLeft delay500 text-center">
+                        <p>Bộ sưu tập mới với phong cách hiện đại, tinh tế và đẳng cấp.<br>Khám phá xu hướng thời trang mùa đông năm nay.</p>
+                    </div>
+                    <div class="flat-button caption4 formLeft delay600 text-center"><a class="more" href="#">Xem Chi Tiết</a></div>
+                    <div class="flat-image formBottom delay200" data-duration="5" data-bottom="true"><img src="~/Fontend/images/slider-image-01.png" alt="Mẫu thời trang mùa đông"></div>
+                </li>
+                <li>
+                    <div class="flat-caption caption2 formLeft delay400">
+                        <h1>Bộ Sưu Tập Mùa Đông</h1>
+                    </div>
+                    <div class="flat-caption caption3 formLeft delay500">
+                        <h2>Phong cách cá tính, độc đáo và đầy cuốn hút<br>Khám phá phong cách riêng của bạn.</h2>
+                    </div>
+                    <div class="flat-button caption5 formLeft delay600"><a class="more" href="#">Xem Chi Tiết</a></div>
+                    <div class="flat-image formBottom delay200" data-bottom="true"><img src="~/Fontend/images/slider-image-02.png" alt="Thời trang hiện đại 2025"></div>
+                </li>
+                <li>
+                    <div class="flat-caption caption2 formLeft delay400 text-center">
+                        <h1>Xu Hướng Mới 2025</h1>
+                    </div>
+                    <div class="flat-caption caption3 formLeft delay500 text-center">
+                        <p>Khám phá những thiết kế mới lạ, phá cách và đầy ấn tượng.<br>Luôn dẫn đầu xu hướng thời trang năm 2025.</p>
+                    </div>
+                    <div class="flat-button caption4 formLeft delay600 text-center"><a class="more" href="#">Xem Chi Tiết</a></div>
+                    <div class="flat-image formBottom delay200" data-bottom="true"><img src="~/Fontend/images/slider-image-03.png" alt="Thời trang xu hướng 2025"></div>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="promotion-banner">
+    <div class="container">
+        <div class="row">
+            @{
+                List<ItemSlide> list_slide = SlideShow.GetSlides();
+            }
+            @foreach (var l in list_slide)
+            {
+                <div class="col-md-4 col-sm-4 col-xs-4">
+                    <div class="promo-box"><img src="~/Upload/Slides/@l.Photo" alt=""></div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="clearfix"></div>
+<div class="container_fullwidth">
+    <div class="container">
+        <hr class="section-divider" />
+        <a href="/Recommendation/Index" class="btn btn-primary btn-recommendation">
+            Gợi ý sản phẩm
+        </a>
+
+        <div class="product-showcase">
+            <h3 class="section-title-alt">
+                <strong>🔥 Hot</strong> Products
+            </h3>
+            <div class="control"><a id="prev_hot" class="prev" href="#">&lt;</a><a id="next_hot" class="next" href="#">&gt;</a></div>
+            <ul id="hot">
+                @{
+                    List<ItemProduct> hotnew = HotProduct.GetHotProduct();
+                    int hotProductCount = hotnew.Count();
+                }
+                @for (int i = 0; i < (hotProductCount + 3) / 4; i++)
+                {
+                    <li>
+                        <div class="row">
+                            @for (int j = 0; j < 4; j++)
+                            {
+                                int position = i * 4 + j;
+                                if (position < hotProductCount)
+                                {
+                                    var product = hotnew[position];
+                                    <div class="col-md-3 col-sm-6">
+                                        <div class="product-item">
+                                            <a href="/Product/Detail/@product.Id" class="product-image-link">
+                                                <img src="~/Upload/Products/@product.Photo" alt="@product.Name" class="product-image">
+                                                <div class="product-overlay">
+                                                    <div class="product-action-buttons">
+                                                        <a href="/Cart/Add/@product.Id" class="add-to-cart-btn">Thêm vào giỏ hàng</a>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                            <div class="product-details">
+                                                <h4 class="product-name">@product.Name</h4>
+                                                <div class="product-price">$@product.Price</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+        <div class="clearfix"></div>
+        <hr class="section-divider" />
+
+        <div class="product-showcase">
+            <h3 class="section-title-alt">
+                <strong>💰 Discount</strong> Products
+            </h3>
+            <div class="control"><a id="prev_featured" class="prev" href="#">&lt;</a><a id="next_featured" class="next" href="#">&gt;</a></div>
+            <ul id="featured">
+                @{
+                    List<ItemProduct> list_discountproduct = DiscountProduct.GetDiscountProduct();
+                    int discountProductCount = list_discountproduct.Count();
+                }
+                @for (int i = 0; i < (discountProductCount + 3) / 4; i++)
+                {
+                    <li>
+                        <div class="row">
+                            @for (int j = 0; j < 4; j++)
+                            {
+                                int position = i * 4 + j;
+                                if (position < discountProductCount)
+                                {
+                                    var product = list_discountproduct[position];
+                                    <div class="col-md-3 col-sm-6">
+                                        <div class="product-item">
+                                            <a href="/Product/Detail/@product.Id" class="product-image-link">
+                                                <img src="~/Upload/Products/@product.Photo" alt="@product.Name" class="product-image">
+                                                <div class="product-overlay">
+                                                    <div class="product-action-buttons">
+                                                        <a href="/Cart/Add/@product.Id" class="add-to-cart-btn">Thêm vào giỏ hàng</a>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                            <div class="product-details">
+                                                <h4 class="product-name">@product.Name</h4>
+                                                <div class="product-price">$@product.Price</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+        <div class="clearfix"></div>
+        <hr class="section-divider" />
+
+        <div class="product-showcase">
+            <h2 class="section-title-category">
+                🛍 Danh mục sản phẩm
+            </h2>
+            @foreach (var p in Categories_DisplayHomePage.GetCategories())
+            {
+                var categoryProducts = Categories_DisplayHomePage.GetProducts(p.Id);
+                if (categoryProducts.Count > 0)
+                {
+                    <h3 class="category-subtitle">
+                        <strong>@p.Name</strong> (@categoryProducts.Count() sản phẩm)
+                    </h3>
+                    <div class="control"><a id="prev_cat_@p.Id" class="prev" href="#">&lt;</a><a id="next_cat_@p.Id" class="next" href="#">&gt;</a></div>
+                    <ul id="featured-cat-@p.Id">
+                        @for (int i = 0; i < (categoryProducts.Count + 3) / 4; i++)
+                        {
+                            <li>
+                                <div class="row">
+                                    @for (int j = 0; j < 4; j++)
+                                    {
+                                        int position = i * 4 + j;
+                                        if (position < categoryProducts.Count)
+                                        {
+                                            var product = categoryProducts[position];
+                                            <div class="col-md-3 col-sm-6">
+                                                <div class="product-item">
+                                                    <a href="/Product/Detail/@product.Id" class="product-image-link">
+                                                        <img src="~/Upload/Products/@product.Photo" alt="@product.Name" class="product-image">
+                                                        <div class="product-overlay">
+                                                            <div class="product-action-buttons">
+                                                                <a href="/Cart/Add/@product.Id" class="add-to-cart-btn">Thêm vào giỏ hàng</a>
+                                                            </div>
+                                                        </div>
+                                                    </a>
+                                                    <div class="product-details">
+                                                        <h4 class="product-name">@product.Name</h4>
+                                                        <div class="product-price">$@product.Price</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                    <hr class="section-divider" />
+                }
+            }
+        </div>
+
+        <div class="our-brand product-showcase">
+            <h3 class="title"><strong>Our </strong> Brands</h3>
+            <div class="control"><a id="prev_brand" class="prev" href="#">&lt;</a><a id="next_brand" class="next" href="#">&gt;</a></div>
+            <ul id="braldLogo">
+                @{
+                    var get_tag = GetTag();
+                    int tagCount = get_tag.Count();
+                }
+                @for (int i = 0; i < (tagCount + 4) / 5; i++)
+                {
+                    <li>
+                        <ul class="brand_item">
+                            @for (int j = 0; j < 5; j++)
+                            {
+                                int position = i * 5 + j;
+                                if (position < tagCount)
+                                {
+                                    var brand = get_tag[position];
+                                    <li>
+                                        <a href="/Product/Tags/@brand.Id">
+                                            <div class="brand-logo"><img src="~/Upload/Tags/@brand.Photo" alt="@brand.Name"></div>
+                                        </a>
+                                    </li>
+                                }
+                            }
+                        </ul>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+<div class="clearfix"></div>
+<style>
+    /* General Section Styling */
+    .product-showcase {
+        margin-top: 40px;
+        margin-bottom: 40px;
+        position: relative;
+    }
+
+    .section-divider {
+        border: 0;
+        height: 1px;
+        background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0));
+        margin: 40px 0;
+    }
+
+    /* Titles */
+    .section-title-alt, .section-title-category, .category-subtitle {
+        text-align: center;
+        margin: 30px 0;
+        font-family: 'Playfair Display', serif;
+    }
+
+    .section-title-alt {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #333;
+        letter-spacing: 1px;
+        position: relative;
+        padding-bottom: 10px;
+    }
+
+        .section-title-alt::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background-color: #ff4d4d;
+            margin: 10px auto 0;
+            border-radius: 5px;
+        }
+
+    .section-title-category {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #fff;
+        background-color: #ff4d4d;
+        padding: 15px;
+        border-radius: 8px;
+        display: inline-block;
+        width: 100%;
+    }
+
+    .category-subtitle {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #555;
+        margin-top: 50px;
+        border-bottom: 2px solid #eee;
+        padding-bottom: 10px;
+    }
+
+    /* Product Item Styling */
+    .product-item {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        margin-bottom: 30px;
+        transition: box-shadow 0.3s ease;
+        text-align: center;
+    }
+
+        .product-item:hover {
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+    .product-image-link {
+        display: block;
+        position: relative;
+    }
+
+    .product-image {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .product-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.4);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .product-item:hover .product-overlay {
+        opacity: 1;
+    }
+
+    .product-action-buttons {
+        transform: translateY(100%);
+        transition: transform 0.3s ease;
+        padding-bottom: 20px;
+    }
+
+    .product-item:hover .product-action-buttons {
+        transform: translateY(0);
+    }
+
+    .add-to-cart-btn {
+        background-color: #ff4d4d;
+        color: white;
+        text-decoration: none;
+        padding: 12px 25px;
+        border-radius: 50px;
+        font-weight: bold;
+        transition: background-color 0.3s ease;
+        text-transform: uppercase;
+        font-size: 14px;
+    }
+
+        .add-to-cart-btn:hover {
+            background-color: #e60000;
+        }
+
+    .product-details {
+        padding: 15px;
+    }
+
+    .product-name {
+        color: #333;
+        font-weight: 600;
+        font-size: 1.1rem;
+        margin-bottom: 5px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .product-price {
+        color: #ff4d4d;
+        font-size: 1.4rem;
+        font-weight: bold;
+    }
+
+    /* Carousel Controls */
+    .control a.prev, .control a.next {
+        background: rgba(0, 0, 0, 0.6);
+        color: white;
+        width: 45px;
+        height: 45px;
+        line-height: 45px;
+        text-align: center;
+        border-radius: 50%;
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        transition: all 0.3s ease;
+        opacity: 0;
+        z-index: 10;
+    }
+
+    .product-showcase:hover .control a.prev, .product-showcase:hover .control a.next {
+        opacity: 1;
+    }
+
+    .control a.prev {
+        left: 15px;
+    }
+
+    .control a.next {
+        right: 15px;
+    }
+
+        .control a.prev:hover, .control a.next:hover {
+            background: #ff4d4d;
+            box-shadow: 0 0 10px #ff4d4d;
+        }
+
+    /* Brands Section */
+    .our-brand {
+        text-align: center;
+    }
+
+        .our-brand .brand-logo {
+            padding: 10px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .our-brand .brand-logo img {
+                max-width: 100%;
+                max-height: 100%;
+                filter: grayscale(100%);
+                transition: filter 0.3s ease;
+            }
+
+        .our-brand a:hover .brand-logo img {
+            filter: grayscale(0%);
+        }
+
+    .btn-recommendation {
+        margin-bottom: 20px;
+        display: block;
+        width: 100%;
+        text-align: center;
+        padding: 10px;
+    }
+</style>

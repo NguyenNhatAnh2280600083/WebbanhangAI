@@ -1,0 +1,231 @@
+:root{
+    --bg: #f7f8fb;
+    --card: #ffffff;
+    --muted: #6b7280;
+    --primary: #0ea5ff; /* modern blue */
+    --accent: #ef4444;  /* price / accent */
+    --radius: 12px;
+    --shadow-sm: 0 6px 18px rgba(15,23,42,0.06);
+    --shadow-sm-strong: 0 10px 30px rgba(15,23,42,0.09);
+    --gap: 1rem;
+    --max-width: 1100px;
+    --container-pad: 1.25rem;
+    --transition: 200ms cubic-bezier(.2,.9,.3,1);
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark){
+    :root{
+        --bg: #0b1220;
+        --card: #071126;
+        --muted: #9aa6b2;
+        --primary: #60a5fa;
+        --accent: #fb7185;
+        --shadow-sm: none;
+        --shadow-sm-strong: none;
+    }
+}
+
+/* Scope all styles to recommendation page to avoid global collisions */
+.recommendation-page{
+    background: var(--bg);
+    padding: calc(var(--container-pad) * 1.5) 1rem;
+    display: flex;
+    justify-content: center;
+}
+
+.recommendation-page .inner {
+    width: 100%;
+    max-width: var(--max-width);
+    margin: 0 auto;
+}
+
+/* Header */
+.recommendation-page h2{
+    font-weight: 600;
+    font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+    color: #111827;
+    margin-bottom: 0.75rem;
+}
+
+/* Search form — modern, accessible */
+.recommendation-page .input-group{
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.recommendation-page .input-group .form-control{
+    flex: 1 1 auto;
+    padding: 0.8rem 1rem;
+    border-radius: 999px;
+    border: 1px solid rgba(15,23,42,0.08);
+    background: linear-gradient(180deg,#fff,#fbfdff);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow var(--transition), transform var(--transition), border-color var(--transition);
+    font-size: 0.95rem;
+}
+
+.recommendation-page .input-group .form-control:focus{
+    outline: none;
+    border-color: color-mix(in srgb, var(--primary) 60%, transparent);
+    box-shadow: 0 6px 20px rgba(14,165,255,0.12);
+}
+
+.recommendation-page .input-group .btn{
+    padding: 0.6rem 0.95rem;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(90deg,var(--primary), color-mix(in srgb, var(--primary) 70%, #7dd3fc));
+    border: none;
+    color: white;
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition), box-shadow var(--transition);
+    white-space: nowrap;
+}
+
+.recommendation-page .input-group .btn:hover{
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm-strong);
+}
+
+.recommendation-page .input-group .btn:active,
+.recommendation-page .input-group .btn:focus{
+    transform: translateY(0);
+    outline: 3px solid color-mix(in srgb, var(--primary) 35%, white);
+}
+
+/* Alerts inside page should not conflict with global .alert too much */
+.recommendation-page .alert{
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    background: #fff4f4;
+    color: #7f1d1d;
+    border: 1px solid rgba(239,68,68,0.12);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Results grid */
+.recommendation-page .results-grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--gap);
+    align-items: stretch;
+}
+
+/* Card */
+.recommendation-page .rec-card{
+    background: var(--card);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    border: 1px solid rgba(15,23,42,0.04);
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+
+.recommendation-page .rec-card:hover,
+.recommendation-page .rec-card:focus-within{
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-sm-strong);
+    border-color: rgba(14,165,255,0.12);
+}
+
+.recommendation-page .rec-card .media{
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: linear-gradient(180deg, rgba(0,0,0,0.03), rgba(0,0,0,0));
+    object-fit: cover;
+    display: block;
+}
+
+.recommendation-page .rec-card .card-body{
+    padding: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1 1 auto;
+}
+
+/* Title, price and CTA */
+.recommendation-page .rec-card .card-title{
+    font-size: 1rem;
+    font-weight: 600;
+    color: #0f172a;
+    line-height: 1.2;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.recommendation-page .rec-card .price{
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-top: 0.25rem;
+}
+
+/* CTA area pinned to bottom */
+.recommendation-page .rec-card .card-actions{
+    margin-top: auto;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.recommendation-page .rec-card .btn-outline-primary{
+    background: transparent;
+    color: var(--primary);
+    border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+    padding: 0.45rem 0.75rem;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.recommendation-page .rec-card .btn-outline-primary[disabled]{
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Empty state */
+.recommendation-page .empty{
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+}
+
+/* Accessibility helpers */
+.recommendation-page .sr-only{
+    position: absolute !important;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+/* Small screens tweaks */
+@media (max-width: 576px){
+    :root{
+        --radius: 10px;
+    }
+    .recommendation-page .input-group{
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .recommendation-page .input-group .btn{
+        width: 100%;
+    }
+    .recommendation-page .rec-card .card-body{
+        padding: 0.75rem;
+    }
+}

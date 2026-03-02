@@ -1,0 +1,401 @@
+﻿@{
+    Layout = "~/Views/Shared/LayoutTrangTrong.cshtml";
+}
+@using project_ca_nhan.Models
+@using project_ca_nhan.MyClass
+@using X.PagedList.Mvc.Core
+@model X.PagedList.IPagedList<ItemProduct>
+
+@* Add Font Awesome CDN link to use the search icon *@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+@functions {
+    public MyDbcontext db = new MyDbcontext();
+    public List<ItemSlide> getSlide()
+    {
+        var x = db.Slides.OrderByDescending(s => s.Id).ToList();
+        return x;
+    }
+
+    public List<ItemProduct> getsanpham(int danhmuc)
+    {
+        List<ItemProduct> x = (from product in db.Products
+                               join cate_pro in db.CategoriesProducts on product.Id equals cate_pro.ProductId
+                               join cate in db.Categories on cate_pro.CategoryId equals cate.Id
+                               where cate.Id == danhmuc
+                               select product
+        ).ToList();
+        return x;
+    }
+}
+<div class="col-md-9">
+    <div class="banner">
+        <div class="bannerslide" id="bannerslide">
+            @{
+                var list_slide = getSlide();
+            }
+            <ul class="slides">
+                @foreach (var slide in list_slide)
+                {
+                    <li>
+                        <a href="#">
+                            <img src="~/Upload/Slides/@slide.Photo" alt="" style="height: 450px" />
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="clearfix"></div>
+
+    @* Modern search bar *@
+    <div class="search-container">
+        <div class="search-wrapper">
+            <input type="text" id="keyword" onkeyup="search_timkiemne()" placeholder="Tìm kiếm sản phẩm..." />
+            <button class="search-button" onclick="search_by_category()">
+                <i class="fa fa-search"></i>
+            </button>
+        </div>
+        <div class="search-results" id="search-results">
+            <ul class="search-list">
+            </ul>
+        </div>
+    </div>
+    
+    <style>
+        .search-container {
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .search-wrapper {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border-radius: 30px;
+            border: 2px solid #e0e0e0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            padding: 5px;
+            transition: all 0.3s ease-in-out;
+            z-index: 2;
+            position: relative;
+        }
+
+        .search-wrapper:hover {
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.12);
+            border-color: #c0c0c0;
+        }
+
+        .search-wrapper input {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 16px;
+            padding: 10px 15px;
+            flex-grow: 1;
+            color: #333;
+        }
+
+        .search-wrapper input::placeholder {
+            color: #999;
+        }
+
+        .search-button {
+            background: #3498db;
+            color: #ffffff;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .search-button i {
+            font-size: 18px;
+        }
+
+        .search-button:hover {
+            background: #2980b9;
+            transform: scale(1.05);
+        }
+
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-top: none;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1;
+            display: none;
+        }
+
+        .search-results .search-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .search-results .search-list li {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .search-results .search-list li:last-child {
+            border-bottom: none;
+        }
+
+        .search-results .search-list li:hover {
+            background-color: #f5f5f5;
+        }
+
+        .search-results .search-list li a {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: #333;
+            width: 100%;
+        }
+
+        .search-results .search-list img {
+            width: 50px;
+            height: 50px;
+            border-radius: 6px;
+            margin-right: 15px;
+        }
+
+        .search-results .search-list .product-info p {
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .search-results .search-list .product-info .product-name {
+            font-weight: 600;
+        }
+
+        .search-results .search-list .product-info .product-price {
+            color: #e74c3c;
+            font-size: 14px;
+        }
+    </style>
+
+    <script>
+        function search_timkiemne() {
+            var keyword = document.getElementById("keyword").value;
+            var categories = @ViewBag.CategoriesId;
+            var searchResults = document.getElementById("search-results");
+
+            if (keyword.trim() !== "") {
+                searchResults.style.display = "block";
+                $.get("/Product/SearchSanPham?keyword=" + keyword + "&categories=" + categories, function (result) {
+                    $(".search-list").empty().append(result);
+                });
+            } else {
+                searchResults.style.display = "none";
+                $(".search-list").empty();
+            }
+        }
+
+        function search_by_category() {
+            var keyword = document.getElementById("keyword").value;
+            var categories = @ViewBag.CategoriesId;
+            location.href = '/Product/SearchCategires?keyword=' + keyword + '&categories=' + categories;
+        }
+    </script>
+    <div class="products-grid">
+        <div class="toolbar modern-toolbar">
+            <div class="sorter">
+                <div class="view-mode">
+                    <a href="productlist.html" class="list">📄 List</a>
+                    <a href="#" class="grid active">🔳 Grid</a>
+                </div>
+                <div class="sort-by">
+                    <label>Sort by:</label>
+                    <select class="use-chosen" id="orderby" onchange="location.href='/Product/Categories/@ViewBag.CategoriesId?orderby=' + this.value + '&getnumber=@ViewBag.getnumber'">
+                        <option value="Default" @(ViewBag.orderby == "Default" ? "selected" : "")>Default</option>
+                        <option value="Name-asc" @(ViewBag.orderby == "Name-asc" ? "selected" : "")>Tên Tăng Dần</option>
+                        <option value="Name-desc" @(ViewBag.orderby == "Name-desc" ? "selected" : "")>Tên Giảm Dần</option>
+                        <option value="Price-asc" @(ViewBag.orderby == "Price-asc" ? "selected" : "")>Giá Tăng Dần</option>
+                        <option value="Price-desc" @(ViewBag.orderby == "Price-desc" ? "selected" : "")>Giá Giảm Dần</option>
+                    </select>
+                </div>
+                <div class="limiter">
+                    <label>Show:</label>
+                    <select class="use-chosen" id="getnumber" onchange="location.href='/Product/Categories/@ViewBag.CategoriesId?getnumber='+this.value + '&orderby=@ViewBag.orderby'">
+                        <option value="3" @(ViewBag.getnumber == "3" ? "selected" : "")>3</option>
+                        <option value="6" @(ViewBag.getnumber == "6" ? "selected" : "")>6</option>
+                        <option value="9" @(ViewBag.getnumber == "9" ? "selected" : "")>9</option>
+                        <option value="12" @(ViewBag.getnumber == "12" ? "selected" : "")>12</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="wrap-pagination-info">
+                <ul class="page-numbers">
+                    <li>Trang:</li>
+                    @for (int i = 1; i <= Model.PageCount; i++)
+                    {
+                        string str_current = (i == Model.PageNumber) ? "current" : "";
+                        <li>
+                            <a class="page-number-item @str_current" href="/Product/Categories/@ViewBag.CategoriesId?page=@i&getnumber=@ViewBag.getnumber&orderby=@ViewBag.orderby">@i</a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <div class="row modern-products">
+            @foreach (var pro in Model)
+            {
+                <div class="col-md-4 col-sm-6">
+                    <div class="product-card">
+                        <a href="/Product/Detail/@pro.Id" class="product-thumb">
+                            <img src="~/Upload/Products/@pro.Photo" alt="@pro.Name">
+                        </a>
+                        <div class="product-info">
+                            <h3 class="productname">@pro.Name</h3>
+                            <p class="price">$@pro.Price</p>
+                            <div class="product-actions">
+                                <a href="/Cart/Add/@pro.Id" class="btn-add-cart">🛒 Add To Cart</a>
+                                <button class="btn-icon"><i class="fa fa-exchange"></i></button>
+                                <button class="btn-icon"><i class="fa fa-heart-o"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="toolbar modern-toolbar">
+            <div class="wrap-pagination-info">
+                <ul class="page-numbers">
+                    <li>Trang:</li>
+                    @for (int i = 1; i <= Model.PageCount; i++)
+                    {
+                        string str_current = (i == Model.PageNumber) ? "current" : "";
+                        <li>
+                            <a class="page-number-item @str_current" href="/Product/Categories/@ViewBag.CategoriesId?page=@i&getnumber=@ViewBag.getnumber&orderby=@ViewBag.orderby">@i</a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+    <style>
+        /* Toolbar đẹp */
+        .modern-toolbar {
+            padding: 12px;
+            background: #fff;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 15px;
+        }
+
+        .modern-toolbar .view-mode a {
+            padding: 6px 10px;
+            border-radius: 4px;
+            background: #f8f9fa;
+            margin-right: 5px;
+            text-decoration: none;
+        }
+
+        .modern-toolbar select {
+            padding: 6px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        /* Sản phẩm hiện đại */
+        .product-card {
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+            text-align: center;
+            padding-bottom: 15px;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-thumb img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 10px;
+        }
+
+        .price {
+            color: #ff4d4d;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .product-actions {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .btn-add-cart {
+            background: #28a745;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+        }
+
+        .btn-add-cart:hover {
+            background: #218838;
+        }
+
+        .btn-icon {
+            background: #f1f1f1;
+            border: none;
+            padding: 6px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-icon:hover {
+            background: #ddd;
+        }
+
+        /* Phân trang */
+        .page-numbers {
+            display: flex;
+            list-style: none;
+            gap: 8px;
+            padding: 0;
+        }
+
+        .page-number-item {
+            padding: 6px 10px;
+            border-radius: 4px;
+            background: #f8f9fa;
+            text-decoration: none;
+        }
+
+        .page-number-item.current {
+            background: #007bff;
+            color: white;
+        }
+    </style>

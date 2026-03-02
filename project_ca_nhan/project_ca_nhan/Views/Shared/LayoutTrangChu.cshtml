@@ -1,0 +1,357 @@
+﻿@using project_ca_nhan.Models;
+@functions {
+    public MyDbcontext db = new MyDbcontext();
+    // Lấy tất cả các nhãn hiệu sản phẩm
+    public List<ItemTag> GetTags()
+    {
+        List<ItemTag> x = db.Tags.OrderByDescending(s => s.Id).ToList();
+        return x;
+    }
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+    <meta name="description" content="">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="~/Fontend/images/favicon.png">
+    <title>Chào mừng đến với FlatShop</title>
+    <link href="~/Fontend/css/bootstrap.css" rel="stylesheet">
+    <link href='http://fonts.googleapis.com/css?family=Roboto:400,300,300italic,400italic,500,700,500italic,100italic,100' rel='stylesheet' type='text/css'>
+    <link href="~/Fontend/css/font-awesome.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/Fontend/css/flexslider.css" type="text/css" media="screen" />
+    <link href="~/Fontend/css/sequence-looptheme.css" rel="stylesheet" media="all" />
+    <link href="~/Fontend/css/style.css" rel="stylesheet">
+</head>
+<body id="home">
+    <div class="wrapper">
+        @Html.Partial("~/Views/Shared/Header.cshtml");
+        @RenderBody();
+        <div class="clearfix">
+        </div>
+        <div class="our-brand">
+            <h3 class="title"><strong>Thương hiệu </strong> của chúng tôi</h3>
+            <div class="control"><a id="prev_brand" class="prev" href="#">&lt;</a><a id="next_brand" class="next" href="#">&gt;</a></div>
+            <ul id="braldLogo">
+                @{
+                    var get_tag = GetTags();
+                    var so_list_tag = get_tag.Count() / 5;
+                }
+                @if (so_list_tag > 0)
+                {
+                    @for (int i = 0; i <= so_list_tag; i++)
+                    {
+                        <li>
+                            <ul class="brand_item">
+                                @for (int j = 0; j < 5; j++)
+                                {
+                                    var vitri = i * 5 + j;
+                                    @if (vitri < get_tag.Count)
+                                    {
+                                        var y = get_tag[vitri];
+                                        <li>
+                                            <a href="/Product/Tags/@y.Id">
+                                                <div class="brand-logo"><img src="~/Upload/Tags/@y.Photo" alt="@y.Name"></div>
+                                            </a>
+                                        </li>
+                                    }
+                                }
+                            </ul>
+                        </li>
+                    }
+                }
+                else
+                {
+                    <li>
+                        <ul class="brand_item">
+                            @foreach (var get_list_tag in get_tag)
+                            {
+                                <li>
+                                    <a href="/Product/Tags/@get_list_tag.Id">
+                                        <div class="brand-logo"><img src="~/Upload/Tags/@get_list_tag.Photo" alt=""></div>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
+            </ul>
+        </div>
+        <div class="footer">
+            <div class="footer-info">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="footer-logo"><a href="#"><img src="~/Fontend/images/logo.png" alt=""></a></div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <h4 class="title">Thông tin <strong>Liên hệ</strong></h4>
+                            <p>Số 131, Linh Trung, TP Thủ Đức, Việt Nam</p>
+                            <p>Gọi cho chúng tôi: (084) 1900 1008</p>
+                            <p>Email : nguyennhatanh71004@gmail.com</p>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <h4 class="title">Hỗ trợ <strong>Khách hàng</strong></h4>
+                            <ul class="support">
+                                <li><a href="#">Câu hỏi thường gặp</a></li>
+                                <li><a href="#">Phương thức thanh toán</a></li>
+                                <li><a href="#">Mẹo mua sắm</a></li>
+                                <li><a href="#">Thông tin</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-md-3">
+                            <h4 class="title">Nhận <strong>Bản tin</strong></h4>
+                            <p>Hãy nhập email để nhận thông tin mới.</p>
+                            <form class="newsletter">
+                                <input type="text" name="" placeholder="Nhập email của bạn...">
+                                <input type="submit" value="Đăng ký" class="button">
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="copyright-info">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-md-6">
+                           
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="social-icon">
+                                <li><a href="#" class="linkedin"></a></li>
+                                <li><a href="#" class="google-plus"></a></li>
+                                <li><a href="#" class="twitter"></a></li>
+                                <li><a href="#" class="facebook"></a></li>
+                                <li><a href="/Chat/Index">💬 Trò chuyện AI</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <style>
+        /* ==========================
+                       Căn chỉnh ảnh sản phẩm
+                       ========================== */
+        .thumbnail {
+            aspect-ratio: 4 / 5; /* Giữ tỉ lệ đẹp cho ảnh */
+            overflow: hidden;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #fff;
+            padding: 10px;
+            transition: transform 0.3s ease;
+        }
+
+            .thumbnail img {
+                max-width: 100%;
+                max-height: 100%;
+                object-fit: contain;
+                transition: transform 0.3s ease;
+            }
+
+            .thumbnail:hover img {
+                transform: scale(1.05);
+            }
+
+
+
+        /* ==========================
+                       Căn chỉnh logo thương hiệu
+                       ========================== */
+        .brand-logo img {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1 / 1;
+            object-fit: contain;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+
+            .brand-logo img:hover {
+                transform: scale(1.05);
+            }
+
+        /* Responsive row spacing */
+        .promo-box, .brand-logo {
+            margin-bottom: 15px;
+        }
+    </style>
+    <script type="text/javascript" src="~/Fontend/js/jquery-3.7.1.min.js"></script>
+    <script>
+        var Jquery3_7_1 = $.noConflict(true);
+    </script>
+    <script type="text/javascript" src="~/Fontend/js/jquery-1.10.2.min.js"></script>
+    <script type="text/javascript" src="~/Fontend/js/jquery.easing.1.3.js"></script>
+    <script type="text/javascript" src="~/Fontend/js/bootstrap.min.js"></script>
+    <script type="text/javascript" src="~/Fontend/js/jquery.sequence-min.js"></script>
+    <script type="text/javascript" src="~/Fontend/js/jquery.carouFredSel-6.2.1-packed.js"></script>
+    <script defer src="~/Fontend/js/jquery.flexslider.js"></script>
+    <script type="text/javascript" src="~/Fontend/js/script.min.js"></script>
+    <script src="https://cdn.ckeditor.com/ckeditor5/41.3.1/classic/ckeditor.js"></script>
+
+    
+    <!-- Chat Popup -->
+    <style>
+        .chat-popup {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 300px;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        .chat-header {
+            background: #0084FF;
+            color: white;
+            padding: 10px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-body {
+            height: 250px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .chat-message {
+            margin-bottom: 8px;
+            padding: 6px 10px;
+            border-radius: 15px;
+            max-width: 80%;
+            clear: both;
+        }
+
+        .user-msg {
+            background: #0084FF;
+            color: white;
+            float: right;
+        }
+
+        .bot-msg {
+            background: #E4E6EB;
+            float: left;
+        }
+
+        .chat-footer {
+            display: flex;
+            border-top: 1px solid #ccc;
+        }
+
+            .chat-footer input {
+                flex: 1;
+                border: none;
+                padding: 8px;
+            }
+
+            .chat-footer button {
+                background: #0084FF;
+                border: none;
+                color: white;
+                padding: 8px 12px;
+                cursor: pointer;
+            }
+    </style>
+
+    <div id="chatIcon" style="position:fixed;bottom:20px;right:20px;background:#0084FF;color:white;padding:10px;border-radius:50%;cursor:pointer;">
+        💬
+    </div>
+
+    <div class="chat-popup" id="chatPopup">
+        <div class="chat-header">
+            Chat AI
+            <span style="cursor:pointer;" onclick="document.getElementById('chatPopup').style.display='none'">✖</span>
+        </div>
+        <div class="chat-body" id="chatBody"></div>
+        <div class="chat-footer">
+            <input type="text" id="chatInput" placeholder="Nhập tin nhắn..." />
+            <button onclick="sendMessage()">Gửi</button>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("chatIcon").addEventListener("click", function () {
+            document.getElementById("chatPopup").style.display = "flex";
+        });
+
+        function sendMessage() {
+            var input = document.getElementById("chatInput");
+            var msg = input.value.trim();
+            if (!msg) return;
+
+            var body = document.getElementById("chatBody");
+
+            // Thêm tin nhắn người dùng
+            body.innerHTML += `<div class="chat-message user-msg"><div class="msg-bubble">${msg}</div></div>`;
+            input.value = "";
+            body.scrollTop = body.scrollHeight;
+
+            // Hiển thị đang gõ
+            var loadingId = "loading-" + Date.now();
+            body.innerHTML += `<div id="${loadingId}" class="chat-message bot-msg"><div class="msg-bubble">Đang gõ...</div></div>`;
+            body.scrollTop = body.scrollHeight;
+
+            // Gửi đến backend
+            fetch('@Url.Action("SendMessage", "Chat")', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'message=' + encodeURIComponent(msg)
+            })
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById(loadingId).remove(); // xóa "đang gõ"
+                    body.innerHTML += `<div class="chat-message bot-msg"><div class="msg-bubble">${data.reply}</div></div>`;
+                    body.scrollTop = body.scrollHeight;
+                })
+                .catch(err => {
+                    document.getElementById(loadingId).remove();
+                    body.innerHTML += `<div class="chat-message bot-msg error"><div class="msg-bubble">Lỗi: ${err.message}</div></div>`;
+                });
+        }
+    </script>
+
+
+    <script>
+        function sendMessage() {
+            var input = document.getElementById("chatInput");
+            var msg = input.value.trim();
+            if (!msg) return;
+
+            var body = document.getElementById("chatBody");
+            body.innerHTML += `<div class="chat-message user-msg">${msg}</div>`;
+            input.value = "";
+            body.scrollTop = body.scrollHeight;
+
+            fetch('/Chat/SendMessage', {
+                method: 'POST',
+                body: new URLSearchParams({ message: msg })
+            })
+            .then(res => res.json())
+            .then(data => {
+                body.innerHTML += `<div class="chat-message bot-msg">${data.reply}</div>`;
+                body.scrollTop = body.scrollHeight;
+            })
+            .catch(err => {
+                body.innerHTML += `<div class="chat-message bot-msg">Lỗi: ${err.message}</div>`;
+            });
+        }
+    </script>
+
+</body>
+</html>

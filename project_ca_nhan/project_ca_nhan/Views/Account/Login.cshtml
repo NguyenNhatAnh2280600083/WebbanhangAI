@@ -1,0 +1,189 @@
+﻿@{
+    Layout = "/Views/Shared/LayoutTrangChu.cshtml";
+}
+@using project_ca_nhan.Models;
+@functions {
+    public MyDbcontext db = new MyDbcontext();
+    // Lấy tất cả các nhãn hiệu sản phẩm
+    public List<ItemTag> GetTags()
+    {
+        List<ItemTag> x = db.Tags.OrderByDescending(s => s.Id).ToList();
+        return x;
+    }
+}
+<div class="container_fullwidth">
+    <div class="container">
+        <div class="row">
+            <!-- Cột trái -->
+            <div class="col-md-3">
+                <div class="special-deal leftbar" style="margin-top:0;">
+                    <h4 class="title">Ưu đãi <strong>Đặc biệt</strong></h4>
+
+                    <div class="special-item">
+                        <div class="product-image">
+                            <a href="details.html">
+                                <img src="~/Fontend/images/products/thum/products-01.png" alt="">
+                            </a>
+                        </div>
+                        <div class="product-info">
+                            <p><a href="details.html">Bộ góc Licoln</a></p>
+                            <h5 class="price">$300.00</h5>
+                        </div>
+                    </div>
+                    <!-- ... các sản phẩm ưu đãi khác ... -->
+                </div>
+
+                <div class="product-tag leftbar">
+                    <h3 class="title">Thẻ <strong>Sản phẩm</strong></h3>
+                    <ul>
+                        <li><a href="#">Lincoln us</a></li>
+                        <li><a href="#">Váy cho bé gái</a></li>
+                        <li><a href="#">Góc phòng</a></li>
+                        <li><a href="#">Cửa sổ</a></li>
+                        <li><a href="#">PG</a></li>
+                        <li><a href="#">Oscar</a></li>
+                        <li><a href="#">Phòng tắm</a></li>
+                        <li><a href="#">PSD</a></li>
+                    </ul>
+                </div>
+
+                <div class="get-newsletter leftbar">
+                    <h3 class="title">Đăng ký <strong>Bản tin</strong></h3>
+                    <p>Casio G Shock Digital Dial Black.</p>
+                    <form>
+                        <input class="email" type="text" placeholder="Nhập Email...">
+                        <input class="submit" type="submit" value="Gửi">
+                    </form>
+                </div>
+
+                <div class="fbl-box leftbar">
+                    <h3 class="title">Facebook</h3>
+                    <span class="likebutton">
+                        <a href="#"><img src="~/Fontend/images/fblike.png" alt=""></a>
+                    </span>
+                    <p>12k người thích Flat Shop.</p>
+                    <ul>
+                        <li><a href="#"></a></li>
+                        <!-- Các hình đại diện khác -->
+                    </ul>
+                    <div class="fbplug">
+                        <a href="#">
+                            <span><img src="~/Fontend/images/fbicon.png" alt=""></span>
+                            Plugin Facebook
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột phải -->
+            <div class="col-md-9">
+                <div class="checkout-page">
+                    <ol class="checkout-steps">
+                        <li class="steps active">
+                            <a href="/Account/Login" class="step-title">01. Tùy chọn thanh toán</a>
+                            <div class="step-description">
+                                <div class="row">
+                                    <!-- Khách hàng mới -->
+                                    <div class="col-md-6 col-sm-6">
+                                        <div class="new-customer">
+                                            <h5>Khách hàng mới</h5>
+                                            <label>
+                                                <span class="input-radio"><input type="radio" name="user"></span>
+                                                <span class="text">Tôi muốn đăng ký nhận bản tin Herbal Store.</span>
+                                            </label>
+                                            <label>
+                                                <span class="input-radio"><input type="radio" name="user"></span>
+                                                <span class="text">Địa chỉ giao hàng và thanh toán giống nhau.</span>
+                                            </label>
+                                            <p class="requir">Khi tạo tài khoản, bạn sẽ mua hàng nhanh hơn, theo dõi đơn hàng và lưu lịch sử đặt hàng.</p>
+                                            <button>Tiếp tục</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Khách hàng cũ -->
+                                    <div class="col-md-6 col-sm-6">
+                                        <div class="run-customer">
+                                            <h5>Khách hàng đã đăng ký</h5>
+                                            <form method="post" action="@ViewBag.action">
+                                                @Html.AntiForgeryToken()
+                                                <div class="form-row">
+                                                    <label class="lebel-abs">Email <strong class="red">*</strong></label>
+                                                    <input type="text" class="input namefild" name="Email">
+                                                </div>
+                                                <div class="form-row">
+                                                    <label class="lebel-abs">Mật khẩu <strong class="red">*</strong></label>
+                                                    <input type="text" class="input namefild" name="Password">
+                                                </div>
+                                                <p class="forgoten"><a href="#">Quên mật khẩu?</a></p>
+                                                <button>Đăng nhập</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+
+                        <!-- Các bước thanh toán khác -->
+                        <li class="steps"><a href="checkout2.html" class="step-title">02. Thông tin thanh toán</a></li>
+                        <li class="steps"><a href="checkout2.html" class="step-title">03. Thông tin giao hàng</a></li>
+                        <li class="steps"><a href="#" class="step-title">04. Phương thức giao hàng</a></li>
+                        <li class="steps"><a href="#" class="step-title">05. Phương thức thanh toán</a></li>
+                        <li class="steps"><a href="#" class="step-title">06. Xem lại đơn hàng</a></li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <div class="clearfix"></div>
+
+        <!-- Logo thương hiệu -->
+        <div class="our-brand">
+            <h3 class="title"><strong>Thương hiệu</strong> của chúng tôi</h3>
+            <div class="control"><a id="prev_brand" class="prev" href="#">&lt;</a><a id="next_brand" class="next" href="#">&gt;</a></div>
+            <ul id="braldLogo">
+                @{
+                    var get_tag = GetTags();
+                    var so_list_tag = get_tag.Count() / 5;
+                }
+                @if (so_list_tag > 0)
+                {
+                    @for (int i = 0; i <= so_list_tag; i++)
+                    {
+                        <li>
+                            <ul class="brand_item">
+                                @for (int j = 0; j < 5; j++)
+                                {
+                                    var vitri = i * 5 + j;
+                                    if (vitri < get_tag.Count)
+                                    {
+                                        var y = get_tag[vitri];
+                                        <li>
+                                            <a href="/Product/Tags/@y.Id">
+                                                <div class="brand-logo"><img src="~/Upload/Tags/@y.Photo" alt="@y.Name"></div>
+                                            </a>
+                                        </li>
+                                    }
+                                }
+                            </ul>
+                        </li>
+                    }
+                }
+                else
+                {
+                    <li>
+                        <ul class="brand_item">
+                            @foreach (var get_list_tag in get_tag)
+                            {
+                                <li>
+                                    <a href="/Product/Tags/@get_list_tag.Id">
+                                        <div class="brand-logo"><img src="~/Upload/Tags/@get_list_tag.Photo" alt=""></div>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

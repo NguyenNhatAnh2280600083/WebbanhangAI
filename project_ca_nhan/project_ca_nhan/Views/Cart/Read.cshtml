@@ -1,0 +1,312 @@
+﻿@{
+    Layout = "/Views/Shared/LayoutTrangChu.cshtml";
+}
+@using project_ca_nhan.Models
+@functions {
+    public MyDbcontext db = new MyDbcontext();
+    public List<ItemTag> GetTag()
+    {
+        List<ItemTag> items = db.Tags.OrderByDescending(s => s.Id).ToList();
+        return items;
+    }
+}
+<div class="page-index">
+    <div class="container">
+        <p>
+            Trang chủ - Giỏ hàng
+        </p>
+    </div>
+</div>
+<div class="wrapper">
+
+    <div class="clearfix">
+    </div>
+    <div class="container_fullwidth">
+        <div class="container shopping-cart">
+            <div class="row">
+                <div class="col-md-12">
+                    <h3 class="title">
+                        Giỏ hàng
+                    </h3>
+                    <div class="clearfix">
+                    </div>
+
+                    @if (Model.Count > 0)
+                    {
+                        <form method="post" id="form" action="/Cart/CartUpdate">
+                            <table class="shop-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ảnh</th>
+                                        <th>Chi tiết</th>
+
+                                        <th>Giá</th>
+                                        <th>Số lượng</th>
+                                        <th>Tổng cộng</th>
+                                        <th>Xóa</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var x in Model)
+                                    {
+
+                                        <tr>
+
+                                            <td>
+                                                <img src="~/Upload/Products/@x.ProductRecord.Photo" alt="">
+                                            </td>
+                                            <td>
+                                                <div class="shop-details">
+                                                    <div class="productname">
+                                                        @x.ProductRecord.Name
+                                                    </div>
+                                                    <p>
+                                                        <img alt="" src="/Fontend/images/star.png">
+                                                        <a class="review_num" href="#">
+                                                            02 Đánh giá
+                                                        </a>
+                                                    </p>
+                                                    <div class="color-choser">
+                                                        <span class="text">
+                                                            Màu sản phẩm:
+                                                        </span>
+                                                        <ul>
+                                                            <li>
+                                                                <a class="black-bg " href="#">
+                                                                    đen
+                                                                </a>
+                                                            </li>
+                                                            <li>
+                                                                <a class="red-bg" href="#">
+                                                                    đỏ nhạt
+                                                                </a>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                    <p>
+                                                        Mã sản phẩm:
+                                                        <strong class="pcode">
+                                                            @x.ProductRecord.Id
+                                                        </strong>
+                                                    </p>
+                                                    <p>
+                                                        Giảm giá:
+                                                        <strong class="pcode">
+                                                            @x.ProductRecord.Discount %
+                                                        </strong>
+                                                    </p>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                $@(x.ProductRecord.Price - (x.ProductRecord.Price * x.ProductRecord.Discount) / 100)
+
+                                            </td>
+                                            <td>
+                                                <input type="number" name="product_@x.ProductRecord.Id" value="@x.Quantity" data-max="120" pattern="[0-9]*" />
+                                            </td>
+                                            <td>
+                                                <h5>
+                                                    <strong class="red" style="font-size: 20px">
+                                                        $@(x.Quantity * (x.ProductRecord.Price - (x.ProductRecord.Price * x.ProductRecord.Discount) / 100))
+                                                    </strong>
+                                                </h5>
+                                            </td>
+                                            <td>
+                                                <a href="/Cart/Delete/@x.ProductRecord.Id">
+                                                    <img src="/Fontend/images/remove.png" alt="">
+                                                </a>
+                                            </td>
+                                        </tr>
+
+
+                                    }
+                                </tbody>
+
+                                <tfoot>
+                                    <tr>
+                                        <th colspan="7">
+                                            <a class="btn btn-update" href="/Home/Index">
+                                                Tiếp tục mua sắm
+                                            </a>
+                                            &nbsp;&nbsp;&nbsp;
+                                            <a class="btn btn-update" href="/Cart/Destroy">
+                                                Xóa giỏ hàng
+                                            </a>
+                                            &nbsp;&nbsp;&nbsp;
+                                            <a class="btn btn-update" onclick="document.getElementById('form').submit();">Cập nhật giỏ hàng</a>
+
+                                        </th>
+                                    </tr>
+                                </tfoot>
+
+                            </table>
+                        </form>
+                    }
+
+                    else
+                    {
+                        <h1 style="color: red">Hiện không có sản phẩm nào trong giỏ hàng, vui lòng quay lại!</h1>
+                    }
+                    <div class="clearfix">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 col-sm-6">
+                            <div class="shippingbox">
+                                <h5>
+                                    Chọn địa chỉ
+                                </h5>
+                                <form>
+                                    <label>
+                                        Chọn quốc gia *
+                                    </label>
+                                    <select class="">
+                                        <option value="VN">
+                                            Việt Nam
+                                        </option>
+                                    </select>
+                                    <label>
+                                        Tỉnh/Thành phố
+                                    </label>
+                                    <select class="">
+                                        <option value="HCM">
+                                            Hồ Chí Minh
+                                        </option>
+                                        <option value="HN">
+                                            Hà Nội
+                                        </option>
+                                    </select>
+                                    <label>
+                                        Địa chỉ cụ thể
+                                    </label>
+                                    <input type="text" placeholder="Nhập địa chỉ cụ thể của bạn">
+                                    <div class="clearfix">
+                                    </div>
+                                    <button>
+                                        Lấy báo giá
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <div class="shippingbox">
+                                <h5>
+                                    Mã giảm giá
+                                </h5>
+                                <form>
+                                    <label>
+                                        Nhập mã giảm giá của bạn (nếu có)
+                                    </label>
+                                    <input type="text" name="">
+                                    <div class="clearfix">
+                                    </div>
+                                    <button>
+                                        Áp dụng mã
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <div class="shippingbox">
+                                <div class="subtotal">
+                                    <h5>
+                                        Tổng phụ
+                                    </h5>
+
+                                    @if (Model.Count > 0)
+                                    {
+                                        <span>$ @Cart.CartTotal(Context.Session)</span>
+                                    }
+                                    else
+                                    {
+                                        <span>0</span>
+                                    }
+
+
+
+
+                                </div>
+                                <div class="grandtotal">
+                                    <h5>
+                                        TỔNG CỘNG
+                                    </h5>
+                                    @if (Model.Count > 0)
+                                    {
+                                        <span>$ @Cart.CartTotal(Context.Session)</span>
+                                    }
+                                    else
+                                    {
+                                        <span>0</span>
+                                    }
+                                </div>
+                                <button> <a href="/Cart/Checkout">Tiến hành thanh toán</a></button>
+
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="clearfix"></div>
+            <div class="our-brand">
+                <h3 class="title"><strong>Thương hiệu </strong> của chúng tôi</h3>
+                <div class="control"><a id="prev_brand" class="prev" href="#">&lt;</a><a id="next_brand" class="next" href="#">&gt;</a></div>
+                <ul id="braldLogo">
+                    @{
+                        var get_tag = GetTag();
+                        var so_list_tag = get_tag.Count() / 5;
+                    }
+                    @if (so_list_tag > 0)
+                    {
+                        @for (int i = 0; i <= so_list_tag; i++)
+                        {
+                            <li>
+                                <ul class="brand_item">
+
+                                    @for (int j = 0; j < 5; j++)
+                                    {
+
+                                        var vitri = i * 5 + j;
+
+                                        @if (vitri < get_tag.Count)
+                                        {
+                                            var y = get_tag[vitri];
+                                            <li>
+                                                <a href="/Product/Tags/@y.Id">
+                                                    <div class="brand-logo"><img src="~/Upload/Tags/@y.Photo" alt="@y.Name"></div>
+                                                </a>
+                                            </li>
+                                        }
+
+
+                                    }
+                                </ul>
+
+
+
+                            </li>
+                        }
+                    }
+                    else
+                    {
+                        <li>
+                            <ul class="brand_item">
+                                @foreach (var get_list_tag in get_tag)
+                                {
+                                    <li>
+                                        <a href="/Product/Tags/@get_list_tag.Id">
+                                            <div class="brand-logo"><img src="~/Upload/Tags/@get_list_tag.Photo" alt=""></div>
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </li>
+                    }
+
+
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="clearfix">
+    </div>

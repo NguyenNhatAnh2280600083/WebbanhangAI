@@ -1,0 +1,314 @@
+﻿@{
+    Layout = "~/Views/Shared/LayoutTrangTrong.cshtml";
+}
+@using project_ca_nhan.Models
+@using X.PagedList.Mvc.Core
+@model X.PagedList.IPagedList<ItemProduct>
+@functions {
+    public MyDbcontext db = new MyDbcontext();
+    public List<ItemSlide> get_slide()
+    {
+        List<ItemSlide> x = db.Slides.OrderByDescending(s => s.Id).ToList();
+        return x;
+    }
+    public string getName_tag(int id)
+    {
+        ItemTag x = db.Tags.Where(s => s.Id == id).FirstOrDefault();
+        return x != null ? x.Name : "Tag";
+    }
+}
+
+<style>
+    /* CSS cho phần tiêu đề trang */
+    .page-header {
+        text-align: center;
+        margin: 30px 0;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+
+        .page-header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        .page-header .subtitle {
+            font-size: 14px;
+            color: #888;
+            margin-top: 5px;
+        }
+
+    /* CSS cho thanh toolbar */
+    .toolbar-modern {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding: 10px 15px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .toolbar-item {
+        display: flex;
+        align-items: center;
+        font-size: 14px;
+        color: #555;
+    }
+
+        .toolbar-item label {
+            margin-right: 10px;
+            font-weight: 500;
+        }
+
+        .toolbar-item select {
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            padding: 5px 8px;
+            background-color: white;
+            cursor: pointer;
+        }
+
+    /* CSS cho danh sách sản phẩm */
+    .products-listItem-modern {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .products-modern {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        padding: 20px;
+        border: 1px solid #e9ecef;
+        border-radius: 10px;
+        transition: box-shadow 0.3s;
+    }
+
+        .products-modern:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .products-modern .thumbnail {
+            width: 180px;
+            height: 180px;
+            overflow: hidden;
+            margin-right: 25px;
+            flex-shrink: 0;
+        }
+
+            .products-modern .thumbnail img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                border-radius: 5px;
+            }
+
+    .product-list-description-modern {
+        flex-grow: 1;
+    }
+
+        .product-list-description-modern .productname a {
+            font-size: 20px;
+            font-weight: 600;
+            color: #343a40;
+            text-decoration: none;
+        }
+
+            .product-list-description-modern .productname a:hover {
+                color: #007bff;
+            }
+
+        .product-list-description-modern .price {
+            margin-top: 10px;
+            font-size: 18px;
+        }
+
+            .product-list-description-modern .price .new_price {
+                color: #dc3545;
+                font-weight: bold;
+            }
+
+            .product-list-description-modern .price .old_price {
+                color: #888;
+                text-decoration: line-through;
+                margin-left: 10px;
+                font-size: 14px;
+            }
+
+        .product-list-description-modern .description {
+            color: #6c757d;
+            margin: 10px 0;
+        }
+
+        .product-list-description-modern .button_group {
+            margin-top: 15px;
+        }
+
+            .product-list-description-modern .button_group .button {
+                padding: 10px 20px;
+                background-color: #007bff;
+                color: white;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+                text-transform: uppercase;
+                font-weight: 600;
+                transition: background-color 0.3s;
+            }
+
+                .product-list-description-modern .button_group .button a {
+                    color: white;
+                    text-decoration: none;
+                }
+
+                .product-list-description-modern .button_group .button:hover {
+                    background-color: #0056b3;
+                }
+
+    /* CSS cho phân trang */
+    .pagination-modern {
+        display: flex;
+        justify-content: center;
+        list-style: none;
+        padding: 0;
+        margin: 30px 0;
+    }
+
+        .pagination-modern li {
+            margin: 0 4px;
+        }
+
+        .pagination-modern a, .pagination-modern span {
+            display: block;
+            padding: 8px 14px;
+            text-decoration: none;
+            color: #333;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .pagination-modern .current a {
+            background-color: #007bff;
+            color: #fff;
+            border-color: #007bff;
+            pointer-events: none;
+        }
+
+        .pagination-modern a:hover {
+            background-color: #e9ecef;
+            color: #0056b3;
+        }
+</style>
+
+<div class="col-md-9">
+    <div class="bannerslide" id="bannerslide">
+        @{
+            var list_slide = get_slide();
+        }
+        <ul class="slides">
+            @foreach (var slide in list_slide)
+            {
+                <li>
+                    <a href="#">
+                        <img src="~/Upload/Slides/@slide.Photo" alt="" style="height: 350px" />
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+    <div class="clearfix"></div>
+    <div class="page-header">
+        <h1>@getName_tag(Convert.ToInt32(ViewBag.tagId))</h1>
+        <div class="subtitle">Danh sách sản phẩm từ thương hiệu bạn quan tâm.</div>
+    </div>
+
+    <div class="products-list">
+        <div class="toolbar-modern">
+            <div class="toolbar-item">
+                <label for="orderby">Sắp xếp theo:</label>
+                <select id="orderby" onchange="location.href='/Product/Tags/@ViewBag.tagId?orderby=' + this.value">
+                    <option value="Default" @(ViewBag.orderby == "Default" ? "selected" : "")>Mặc định</option>
+                    <option value="Name-asc" @(ViewBag.orderby == "Name-asc" ? "selected" : "")>Tên (A-Z)</option>
+                    <option value="Name-desc" @(ViewBag.orderby == "Name-desc" ? "selected" : "")>Tên (Z-A)</option>
+                    <option value="Price-asc" @(ViewBag.orderby == "Price-asc" ? "selected" : "")>Giá (Thấp - Cao)</option>
+                    <option value="Price-desc" @(ViewBag.orderby == "Price-desc" ? "selected" : "")>Giá (Cao - Thấp)</option>
+                </select>
+            </div>
+            <div class="toolbar-item">
+                <label for="getnumber">Hiển thị:</label>
+                <select id="getnumber" onchange="location.href='/Product/Tags/@ViewBag.tagId?getnumber='+this.value">
+                    <option value="3" @(ViewBag.getnumber == "3" ? "selected" : "")>3</option>
+                    <option value="6" @(ViewBag.getnumber == "6" ? "selected" : "")>6</option>
+                    <option value="9" @(ViewBag.getnumber == "9" ? "selected" : "")>9</option>
+                    <option value="12" @(ViewBag.getnumber == "12" ? "selected" : "")>12</option>
+                </select>
+            </div>
+        </div>
+
+        <ul class="products-listItem-modern">
+            @foreach (var a in Model)
+            {
+                <li class="products-modern">
+                    <div class="thumbnail">
+                        <a href="/Product/Detail/@a.Id">
+                            <img src="~/Upload/Products/@a.Photo" alt="@a.Name">
+                        </a>
+                    </div>
+                    <div class="product-list-description-modern">
+                        <div class="productname">
+                            <a href="/Product/Detail/@a.Id">@a.Name</a>
+                        </div>
+                        <div class="price">
+                            <span class="new_price">
+                                @(string.Format("{0:N0}", a.Price - (a.Price * a.Discount) / 100)) <sup>$</sup>
+                            </span>
+                            @if (a.Discount > 0)
+                            {
+                                <span class="old_price">
+                                    @(string.Format("{0:N0}", a.Price)) <sup>$</sup>
+                                </span>
+                            }
+                        </div>
+                        <div class="description">
+                            @Html.Raw(a.Description)
+                        </div>
+                        <div class="button_group">
+                            <button class="button">
+                                <a href="/Cart/Add/@a.Id">Thêm vào giỏ</a>
+                            </button>
+                        </div>
+                    </div>
+                </li>
+            }
+        </ul>
+
+        <div class="clearfix"></div>
+
+        <ul class="pagination-modern">
+            @if (Model.PageCount > 1)
+            {
+                <li><a href="/Product/Tags/@ViewBag.tagId?page=1">Đầu</a></li>
+                @if (Model.HasPreviousPage)
+                {
+                    <li><a href="/Product/Tags/@ViewBag.tagId?page=@(Model.PageNumber - 1)">Trước</a></li>
+                }
+                @for (int i = 1; i <= Model.PageCount; i++)
+                {
+                    <li class="@(i == Model.PageNumber ? "current" : "")"><a href="/Product/Tags/@ViewBag.tagId?page=@i">@i</a></li>
+                }
+                @if (Model.HasNextPage)
+                {
+                    <li><a href="/Product/Tags/@ViewBag.tagId?page=@(Model.PageNumber + 1)">Tiếp</a></li>
+                }
+                <li><a href="/Product/Tags/@ViewBag.tagId?page=@Model.PageCount">Cuối</a></li>
+            }
+        </ul>
+    </div>
+</div>

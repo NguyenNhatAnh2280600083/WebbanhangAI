@@ -1,0 +1,112 @@
+﻿@{
+    ViewBag.Title = "Chat AI";
+    Layout = "~/Views/Shared/LayoutTrangChu.cshtml";
+}
+
+<div class="chat-container">
+    <div id="chat-box" class="chat-box"></div>
+
+    <div class="chat-input-container">
+        <input type="text" id="userMessage" placeholder="Nhập tin nhắn..." />
+        <button id="sendBtn">Gửi</button>
+    </div>
+</div>
+
+<style>
+    .chat-container {
+        max-width: 600px;
+        margin: 30px auto;
+        background: #f8f9fa;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        height: 80vh;
+    }
+
+    .chat-box {
+        flex: 1;
+        padding: 15px;
+        overflow-y: auto;
+    }
+
+    .message {
+        margin-bottom: 12px;
+        padding: 10px 15px;
+        border-radius: 15px;
+        max-width: 75%;
+        word-wrap: break-word;
+    }
+
+    .user {
+        background: #007bff;
+        color: white;
+        align-self: flex-end;
+    }
+
+    .bot {
+        background: #e9ecef;
+        color: #333;
+        align-self: flex-start;
+    }
+
+    .chat-input-container {
+        display: flex;
+        padding: 10px;
+        background: white;
+        border-top: 1px solid #ddd;
+    }
+
+        .chat-input-container input {
+            flex: 1;
+            border: none;
+            padding: 10px;
+            border-radius: 10px;
+            margin-right: 10px;
+            background: #f1f3f5;
+        }
+
+        .chat-input-container button {
+            background: #28a745;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+</style>
+
+<script>
+    document.getElementById("sendBtn").addEventListener("click", sendMessage);
+    document.getElementById("userMessage").addEventListener("keypress", function (e) {
+        if (e.key === "Enter") sendMessage();
+    });
+
+    function sendMessage() {
+        let message = document.getElementById("userMessage").value;
+        if (!message.trim()) return;
+
+        addMessage(message, "user");
+        document.getElementById("userMessage").value = "";
+
+        fetch('/Chat/SendMessage', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'userMessage=' + encodeURIComponent(message)
+        })
+        .then(res => res.json())
+        .then(data => {
+            addMessage(data.reply, "bot");
+        });
+    }
+
+    function addMessage(text, sender) {
+        let chatBox = document.getElementById("chat-box");
+        let msg = document.createElement("div");
+        msg.classList.add("message", sender);
+        msg.textContent = text;
+        chatBox.appendChild(msg);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+</script>
